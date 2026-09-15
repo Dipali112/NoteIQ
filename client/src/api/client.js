@@ -1,13 +1,19 @@
 import axios from 'axios';
 
+const getBaseURL = () => {
+  if (typeof window !== 'undefined' && window.location.hostname === 'localhost') {
+    return '/api';
+  }
+  return '/api';
+};
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: getBaseURL(),
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
-// Attach Authorization JWT token on outgoing requests
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('noteiq_token');
@@ -19,12 +25,10 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Global response interceptor for 401 token expiry handling
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response && error.response.status === 401) {
-      // Clear token if invalid or expired
       localStorage.removeItem('noteiq_token');
       localStorage.removeItem('noteiq_user');
     }
